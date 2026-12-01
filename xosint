@@ -1666,6 +1666,9 @@ elif option == "16":
                      \033[1;91m[\033[1;33;40m1\033[0m\033[1;91m] \033[1;97m Check Email Data Breach
                      \033[1;91m[\033[1;33;40m2\033[0m\033[1;91m] \033[1;97m Check Domain Data Breach
                      \033[1;91m[\033[1;33;40m3\033[0m\033[1;91m] \033[1;97m Check Username Data Breach
+                     \033[1;91m[\033[1;33;40m4\033[0m\033[1;91m] \033[1;97m Check Email in Dark Radar
+                     \033[1;91m[\033[1;33;40m5\033[0m\033[1;91m] \033[1;97m Check Domain in Dark Radar
+                     \033[1;91m[\033[1;33;40m6\033[0m\033[1;91m] \033[1;97m Check Username in Dark Radar
                      \033[1;91m[\033[1;33;40mG\033[0m\033[1;91m] \033[1;97m Go back
                      """) ##I would still add more here
     print(ten_main_menu)
@@ -1746,6 +1749,31 @@ elif option == "16":
         else:
             print("\033[1;91m[+]\033[0m\033[1;97m No Data found or an Error Occurred. \033[0m")
         
+
+    elif ten_input in ("4", "5", "6"):
+        # Dark Radar free API (no key, masked summary): https://darkradar.com/docs/free-api
+        dr_type = {"4": "email", "5": "domain", "6": "username"}[ten_input]
+        dr_value = coloured_input(f"\033[1;91m[+]\033[1;97m Enter the {dr_type} to check in Dark Radar: \033[0m")
+        print("")
+        try:
+            response = requests.get(
+                "https://api.darkradar.com/api/data",
+                params={"searchType": dr_type, "searchValue": dr_value},
+                headers={"Accept-Language": "en"},
+                timeout=30,
+            )
+            body = response.json()
+        except (requests.exceptions.RequestException, ValueError) as e:
+            print(f"[!] An Error occurred: {e}")
+            body = None
+        if body and body.get("success"):
+            print("\033[1;91m[+]\033[0m\033[1;97m Dark Radar result: \033[0m")
+            import json
+            print(json.dumps(body.get("data"), indent=4))
+        elif body:
+            print(f"\033[1;91m[!]\033[0m\033[1;97m {body.get('message', 'Request failed')}\033[0m")
+        else:
+            print("\033[1;91m[+]\033[0m\033[1;97m No Data found or an Error Occurred. \033[0m")
 
     elif ten_input == "G" or "g":
         os.system("cd $HOME")
