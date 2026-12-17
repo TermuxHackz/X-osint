@@ -1666,6 +1666,7 @@ elif option == "16":
                      \033[1;91m[\033[1;33;40m1\033[0m\033[1;91m] \033[1;97m Check Email Data Breach
                      \033[1;91m[\033[1;33;40m2\033[0m\033[1;91m] \033[1;97m Check Domain Data Breach
                      \033[1;91m[\033[1;33;40m3\033[0m\033[1;91m] \033[1;97m Check Username Data Breach
+                     \033[1;91m[\033[1;33;40m4\033[0m\033[1;91m] \033[1;97m Check Email, Username, Domain or IP on VantaPrism
                      \033[1;91m[\033[1;33;40mG\033[0m\033[1;91m] \033[1;97m Go back
                      """) ##I would still add more here
     print(ten_main_menu)
@@ -1746,6 +1747,37 @@ elif option == "16":
         else:
             print("\033[1;91m[+]\033[0m\033[1;97m No Data found or an Error Occurred. \033[0m")
         
+
+    elif ten_input == "4":
+        vp_answer = coloured_input("\033[1;91m[+]\033[1;97m Enter the email, username, domain or IP to check: \033[0m").strip()
+        print("")
+        def search_vantaprism(value):
+            import ipaddress
+            try:
+                ipaddress.ip_address(value)
+                kind = "ip"
+            except ValueError:
+                kind = "email" if "@" in value else "domain" if "." in value else "username"
+            api_url = f"https://api.vantaprism.io/v1/osint/{kind}"
+
+            try:
+                response = requests.get(api_url, params={"value": value}, timeout=30)
+                data = response.json()
+                if "error" in data:
+                    print(f"[!] {data['error'].get('message', 'Request refused')}")
+                    return None
+                return data.get("data")
+            except (requests.exceptions.RequestException, ValueError) as e:
+                print(f"[!] An Error occurred: {e}")
+                return None
+
+        result4 = search_vantaprism(vp_answer)
+        if result4 and (result4.get("machines") or "machines" not in result4):
+            print("\033[1;91m[+]\033[0m\033[1;97m Breached Data: \033[0m")
+            import json
+            print(json.dumps(result4, indent=4))
+        else:
+            print("\033[1;91m[+]\033[0m\033[1;97m No Data found or an Error Occurred. \033[0m")
 
     elif ten_input == "G" or "g":
         os.system("cd $HOME")
